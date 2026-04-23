@@ -1,0 +1,371 @@
+<!-- view-paste.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= paste.id %> - CopyPaste</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.css"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome CSS (required for icons) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css"
+    />
+    <style>
+      .paste-container {
+        position: relative;
+        overflow: auto;
+        margin: 1rem 0;
+      }
+      .line-numbers {
+        position: absolute;
+        left: 0;
+        width: 30px;
+        text-align: right;
+        padding-right: 10px;
+        color: #aaa;
+        font-family: monospace;
+        font-size: 0.9em;
+        user-select: none;
+        pointer-events: none;
+      }
+      .paste-container pre {
+        margin-left: 30px;
+      }
+      .feature-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-left: 1rem;
+      }
+      .writer-notes {
+        margin-top: 1rem;
+        padding: 0.5rem;
+        background-color: #f8f9fa;
+        border-radius: 0.25rem;
+        font-style: italic;
+        color: #495057;
+      }
+      .vote-controls {
+        display: flex;
+        gap: 0.5rem;
+        margin-left: 1rem;
+      }
+      /* Responsive fixes */
+      .btn-group-mobile {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .btn-group-mobile .btn {
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+      @media (min-width: 576px) {
+        .btn-group-mobile .btn {
+          flex: 0 0 auto;
+          max-width: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <%- include('partials/header') %>
+    <div class="container my-5">
+      <div class="card shadow-sm">
+        <div
+          class="card-header d-flex justify-content-between align-items-center flex-wrap"
+        >
+          <div class="d-flex align-items-center flex-wrap mb-2 mb-sm-0">
+            <h2 class="h5 mb-0 me-3"><%= paste.id %></h2>
+            <% if (paste.expirationMinutes > 0) { %>
+            <small class="text-muted"
+              >Expires in <%= Math.floor(paste.expirationMinutes / 60) %>h <%=
+              paste.expirationMinutes % 60 %>m</small
+            >
+            <% } %>
+            <!-- 1. Writer Name -->
+            <div class="ms-3">
+              <span class="text-muted">Writer:</span>
+              <span class="writer-name fw-bold"><%= paste.writerName || 'Anonymous' %></span>
+            </div>
+          </div>
+          <div class="d-flex align-items-center flex-wrap">
+            <span class="badge bg-secondary me-2 mb-2 mb-sm-0"
+              >Views: <%= paste.views %></span
+            >
+            <% if (paste.isOneTime) { %>
+            <span class="badge bg-danger mb-2 mb-sm-0">One-time use</span>
+            <% } %>
+            
+            <!-- Button container with responsive layout -->
+            <div class="d-flex flex-wrap align-items-center">
+              <!-- 2. Report Paste Button -->
+              <button
+                class="btn btn-sm btn-outline-danger me-2 mb-2"
+                id="reportPasteBtn"
+                title="Report this paste"
+              >
+                <i class="fas fa-flag"></i>
+              </button>
+              
+              <!-- 3. Report Writer Button (disabled if anonymous) -->
+              <button
+                class="btn btn-sm btn-outline-danger me-2 mb-2"
+                id="reportWriterBtn"
+                title="Report this writer"
+                <%= paste.isAnonymous ? 'disabled' : '' %>
+              >
+                <i class="fas fa-user-times"></i>
+              </button>
+              
+              <!-- 5. Upvote/Downvote (disabled if not logged in) -->
+              <% if (paste.loggedIn) { %>
+              <div class="vote-controls me-2 mb-2" data-paste-url="<%= paste.id %>">
+                <button class="btn btn-sm btn-outline-success vote-btn" data-vote="up">
+                  <i class="fas fa-thumbs-up"></i>
+                  <span class="vote-count" data-type="up">0</span>
+                </button>
+                <button class="btn btn-sm btn-outline-danger vote-btn" data-vote="down">
+                  <i class="fas fa-thumbs-down"></i>
+                  <span class="vote-count" data-type="down">0</span>
+                </button>
+              </div>
+              <% } else { %>
+              <button class="btn btn-sm btn-outline-secondary me-2 mb-2" disabled title="Login to vote">
+                <i class="fas fa-thumbs-up"></i> / <i class="fas fa-thumbs-down"></i>
+              </button>
+              <% } %>
+              
+              <!-- 4. Copy and Share Buttons -->
+              <button
+                class="btn btn-sm btn-outline-primary me-2 mb-2"
+                id="copyContentBtn"
+              >
+                Copy Content
+              </button>
+              <button
+                class="btn btn-sm btn-outline-success mb-2"
+                id="shareLinkBtn"
+              >
+                Share Link
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- 4. Writer Notes (if any) -->
+          <% if (paste.creatorNotes) { %>
+          <div class="writer-notes">
+            <strong>Writer Notes:</strong> <%= paste.creatorNotes %>
+          </div>
+          <% } %>
+          
+          <!-- Password Form (hidden until needed) -->
+          <div
+            id="passwordForm"
+            class="alert alert-warning"
+            style="display: none"
+          >
+            <h4 class="alert-heading">Password Required</h4>
+            <form id="passwordFormContent">
+              <div class="input-group">
+                <input
+                  type="password"
+                  name="password"
+                  class="form-control"
+                  placeholder="Enter password"
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Submit</button>
+              </div>
+            </form>
+          </div>
+          <!-- Paste Content Container -->
+          <div id="pasteContent" class="mt-4"></div>
+        </div>
+      </div>
+    </div>
+    <%- include('partials/footer') %>
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const pasteId = "<%= paste.id %>";
+        const password = new URLSearchParams(window.location.search).get(
+          "password"
+        );
+        // Only show password form if needed
+        if ("<%= paste.showPasswordForm %>" === "true" && !password) {
+          document.getElementById("passwordForm").style.display = "block";
+        } else {
+          await fetchPasteContent(pasteId, password || "");
+        }
+        document
+          .getElementById("passwordFormContent")
+          .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            await fetchPasteContent(pasteId, e.target.password.value);
+          });
+        // Copy content button
+        document
+          .getElementById("copyContentBtn")
+          .addEventListener("click", async () => {
+            const content =
+              document.querySelector("#pasteContent code")?.textContent;
+            if (!content) {
+              alert("Content not loaded yet");
+              return;
+            }
+            try {
+              await navigator.clipboard.writeText(content);
+              alert("Content copied to clipboard!");
+            } catch (err) {
+              alert("Failed to copy content. Please try manually.");
+            }
+          });
+        // Share link button
+        document
+          .getElementById("shareLinkBtn")
+          .addEventListener("click", async () => {
+            const shareUrl = window.location.origin + window.location.pathname;
+            try {
+              await navigator.clipboard.writeText(shareUrl);
+              alert("Link copied to clipboard!");
+            } catch (err) {
+              alert("Failed to copy link. Please try manually.");
+            }
+          });
+        
+        // Report Paste functionality
+        document.getElementById("reportPasteBtn").addEventListener("click", () => {
+          alert("Reporting paste: " + pasteId);
+          // Add your reporting logic here
+        });
+        
+        // Report Writer functionality
+        document.getElementById("reportWriterBtn").addEventListener("click", () => {
+          if ("<%= paste.isAnonymous %>" === "true") return;
+          alert("Reporting writer: " + "<%= paste.writerName %>");
+          // Add your reporting logic here
+        });
+        
+        // Vote functionality
+        document.querySelectorAll('.vote-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const voteType = e.target.closest('.vote-btn').dataset.vote;
+            if (!<%= paste.loggedIn %>) {
+              alert("Please log in to vote");
+              return;
+            }
+            // Add your voting logic here
+            alert(`Voted ${voteType} for paste: ${pasteId}`);
+          });
+        });
+      });
+      
+      async function fetchPasteContent(id, password) {
+        try {
+          const response = await fetch(
+            `/api/getPaste/${id}?password=${encodeURIComponent(password)}`
+          );
+          if (response.status === 403) {
+            alert("Incorrect password");
+            return;
+          }
+          if (response.status === 404) {
+            alert("Paste not found");
+            return;
+          }
+          if (response.status === 410) {
+            alert("This paste was one-time and has been deleted");
+            return;
+          }
+          const data = await response.json();
+          // Generate line numbers
+          const lineNumbers = data.content
+            .split("\n")
+            .map((_, i) => i + 1)
+            .join("\n");
+          document.getElementById("pasteContent").innerHTML = `
+          <div class="paste-container">
+            <div class="line-numbers">${lineNumbers}</div>
+            <pre><code class="${data.language}">${data.content}</code></pre>
+          </div>
+        `;
+          Prism.highlightAll();
+          document.getElementById("passwordForm").style.display = "none";
+          if (data.isOneTime) {
+            setTimeout(() => {
+              alert("This paste will be deleted after this view");
+            }, 500);
+          }
+        } catch (error) {
+          console.error("Error fetching paste:", error);
+          alert("Failed to load paste");
+        }
+      }
+
+      document.querySelectorAll('.vote-btn').forEach(button => {
+        button.addEventListener('click', async function() {
+          const voteType = this.dataset.vote;
+          const voteControls = this.closest('.vote-controls');
+          const pasteUrl = voteControls.dataset.pasteUrl;
+
+          try {
+            const response = await fetch('/api/votePaste', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                vType: voteType,
+                vPaste: pasteUrl
+              })
+            });
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+              // Update UI based on action
+              updateVoteUI(this, voteType, data.action);
+            } else {
+              console.error('Vote failed:', data.message);
+            }
+          } catch (error) {
+            console.error('Error:', error);
+          }
+        });
+      });
+
+      function updateVoteUI(button, voteType, action) {
+        const voteControls = button.closest('.vote-controls');
+        const upBtn = voteControls.querySelector('[data-vote="up"]');
+        const downBtn = voteControls.querySelector('[data-vote="down"]');
+        
+        // Reset all buttons
+        upBtn.classList.remove('btn-success', 'active');
+        upBtn.classList.add('btn-outline-success');
+        downBtn.classList.remove('btn-danger', 'active');
+        downBtn.classList.add('btn-outline-danger');
+
+        if (action === 'voted') {
+          // Highlight the voted button
+          if (voteType === 'up') {
+            upBtn.classList.remove('btn-outline-success');
+            upBtn.classList.add('btn-success', 'active');
+          } else {
+            downBtn.classList.remove('btn-outline-danger');
+            downBtn.classList.add('btn-danger', 'active');
+          }
+        }
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  </body>
+</html>

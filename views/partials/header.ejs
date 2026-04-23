@@ -1,0 +1,128 @@
+<style>
+  /* Your existing styles */
+  .value-badge {
+    border-radius: 20px;
+    padding: 0.4rem 1rem;
+    font-weight: 600;
+    margin: 0.3rem 0;
+  }
+  .account-badge {
+    background: #e6f0ff;
+    color: #4e73df;
+  }
+  .anon-badge {
+    background: #fff8f8;
+    color: #e53e3e;
+  }
+  .feature-card {
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  }
+  .cta-btn {
+    border-radius: 10px;
+    padding: 0.8rem 2rem;
+    font-weight: 600;
+  }
+
+  /* DARK MODE VARIABLES */
+  [data-bs-theme="dark"] {
+    --account-bg: #2a3a5a;
+    --account-text: #60a5fa;
+    --anon-bg: #2d1a1a;
+    --anon-text: #ff6b6b;
+    --text-muted: rgba(241, 245, 249, 0.7);
+    --dark-text-on-dark: #ffffff;
+  }
+
+  /* APPLY TO EXISTING CLASSES */
+  .account-badge {
+    background: var(--account-bg);
+    color: var(--account-text);
+  }
+  .anon-badge {
+    background: var(--anon-bg);
+    color: var(--anon-text);
+  }
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
+  /* NEW: Style for the "Paste" span specifically in dark mode */
+  [data-bs-theme="dark"] .paste-text {
+    color: var(--dark-text-on-dark) !important;
+  }
+
+  /* Styles for your buttons */
+  .create-paste-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.1rem;
+  }
+
+  /* Styles for the theme toggle button */
+  .theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%; /* Makes it a circle */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.1rem; /* Icon size */
+  }
+</style>
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css"
+/>
+<header class="shadow-lg py-3">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <a href="/" class="text-decoration-none">
+        <h3 class="text-primary fw-bold">
+          Copy<span class="text-dark paste-text">Paste</span>
+        </h3>
+      </a>
+      <div class="d-flex align-items-center gap-4">
+        <!-- NEW BUTTON FOR CREATING PASTE -->
+        <button
+          id="createPasteBtn"
+          class="btn btn-outline-primary create-paste-btn"
+          title="Create New Paste"
+        >
+          <!-- Font Awesome icon for new paste -->
+          <i class="fas fa-plus"></i>
+        </button>
+
+        <div class="d-flex gap-2">
+          <% if(!loggedIn) { %>
+          <a href="/auth/login" class="btn btn-outline-primary cta-btn"
+            >Log In</a
+          >
+          <a href="/auth/register" class="btn btn-primary cta-btn"
+            >Sign Up (Free)</a
+          >
+          <% } else { %>
+          <a href="/profile" class="btn btn-outline-success btn-lg cta-btn"
+            >My Account</a
+          >
+          <% } %>
+        </div>
+
+        <!-- THEME TOGGLE BUTTON WITH FONT AWESOME -->
+        <button
+          id="themeToggleBtn"
+          class="btn btn-outline-secondary theme-toggle-btn"
+          title="Toggle dark mode"
+        >
+          <!-- Font Awesome icons for theme toggle -->
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<script src="/assets/js/index.js"></script>

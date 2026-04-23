@@ -1,0 +1,102 @@
+/* DARK MODE VARIABLES */
+:root {
+  /* LIGHT MODE */
+  --bg: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --card-bg: #ffffff;
+  --border-color: #e2e8f0;
+
+  /* DARK MODE */
+  --dark-bg: #1e293b;
+  --dark-text: #f1f5f9;
+  --dark-text-muted: #cbd5e0;
+  --dark-card-bg: #2d3748;
+  --dark-border-color: #4a5568;
+}
+
+[data-bs-theme="light"] {
+  --bg: var(--bg);
+  --text: var(--text);
+  --text-muted: var(--text-muted);
+  --card-bg: var(--card-bg);
+  --border-color: var(--border-color);
+}
+
+[data-bs-theme="dark"] {
+  --bg: var(--dark-bg);
+  --text: var(--dark-text);
+  --text-muted: var(--dark-text-muted);
+  --card-bg: var(--dark-card-bg);
+  --border-color: var(--dark-border-color);
+}
+
+/* CORE THEMES */
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* FEATURE CARDS (FIXED) */
+.feature-card {
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+/* ICONS */
+.bi {
+  color: var(--text);
+}
+
+/* BUTTONS (FIXED) */
+.btn-primary {
+  background: #4e73df;
+  border-color: #4e73df;
+  color: white;
+}
+
+.btn-outline-primary {
+  color: #4e73df;
+  border-color: #4e73df;
+}
+
+.btn-light {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #1e293b;
+}
+
+.btn-outline-light {
+  color: #f1f5f9;
+  border-color: #f1f5f9;
+}
+
+/* TEXT COLORS */
+.text-dark {
+  color: var(--text) !important;
+}
+
+.text-primary {
+  color: #4e73df !important;
+}
+
+.text-secondary {
+  color: #64748b !important;
+}
+
+.text-success {
+  color: #10b981 !important;
+}
+
+.auto-contrast-card {
+  color: white;
+  mix-blend-mode: difference;
+  isolation: isolate;
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= appName %> | Terms of Service</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@1.0.0/qrcode.min.js"></script>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <%- include('partials/header') %>
+    <div class="container my-5 shadow-lg">
+      <div class="card border-0">
+        <div class="card-header bg-primary-subtle border-0 py-4">
+          <h1 class="h3 text-primary fw-bold mb-0">Terms of Service</h1>
+          <p class="text-muted mb-0">Last updated: March 28, 2026</p>
+        </div>
+        <div class="card-body p-5">
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">1. Introduction</h2>
+            <p class="lead">
+              Welcome to <%= appName %> (operated by Unfazed). By using our
+              CopyPaste service, you agree to these Terms of Service ("Terms").
+              Please read them carefully before submitting any content.
+            </p>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">2. Acceptance of Terms</h2>
+            <p>
+              By using <%= appName %>, you confirm that you are at least 13
+              years old and agree to these Terms. If you're under 18, you must
+              have parental consent. You may not use our service if you're
+              prohibited by law.
+            </p>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">
+              3. User Responsibilities
+            </h2>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item border-0 px-0 py-2">
+                • You are solely responsible for all content you paste
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • You agree not to submit illegal, harmful, or infringing
+                content
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • You must not use our service for spam, phishing, or malware
+                distribution
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • <strong>Content Retention Policy:</strong>
+                <ul class="list-group list-group-flush ms-3">
+                  <li class="list-group-item border-0 px-0 py-2">
+                    - You can set expiration time (10 minutes to 1 week) when
+                    creating a paste
+                  </li>
+                  <li class="list-group-item border-0 px-0 py-2">
+                    - After expiration or manual deletion, content becomes
+                    <em>unavailable</em> (hidden from public view)
+                  </li>
+                  <li class="list-group-item border-0 px-0 py-2">
+                    - Content remains in our system for security purposes based
+                    on view count (even if "views" are disabled)
+                  </li>
+                  <li class="list-group-item border-0 px-0 py-2">
+                    -
+                    <strong
+                      >Suspicious content may remain indefinitely for security
+                      investigations</strong
+                    >
+                  </li>
+                  <li class="list-group-item border-0 px-0 py-2">
+                    - Permanent deletion occurs at variable time based on usage
+                    metrics (no fixed timeframe)
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">
+              4. Content Ownership & License
+            </h2>
+            <p>
+              You retain all rights to content you paste. By submitting content,
+              you grant RealUnfazed a worldwide, royalty-free license to store,
+              display, and distribute your content solely for operating the
+              service.
+            </p>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">5. Prohibited Content</h2>
+            <p>You may not submit content that contains:</p>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item border-0 px-0 py-2">
+                • Illegal material (hate speech, threats, copyright
+                infringement)
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • Personal information (phone numbers, addresses, etc.)
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • Malicious code or security vulnerabilities
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • Content violating Iranian laws and regulations
+              </li>
+            </ul>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">6. Service Limitations</h2>
+            <p>
+              <%= appName %> is provided "as is" without warranties. We do not
+              guarantee:
+            </p>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item border-0 px-0 py-2">
+                • Continuous, error-free service
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                • Exact content retention periods (variable based on view count)
+              </li>
+            </ul>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">7. Termination</h2>
+            <p>
+              We may terminate your access to <%= appName %> immediately for
+              violations of these Terms. All content you've submitted will be
+              permanently deleted based on our standard retention policy.
+            </p>
+          </section>
+          <section class="mb-5">
+            <h2 class="h4 fw-bold text-primary mb-3">
+              8. DMCA & Takedown Requests
+            </h2>
+            <p>
+              We comply with valid DMCA takedown notices. To report copyright
+              infringement, contact us at
+              <a href="mailto:dmca@example.com">dmca@example.com</a> with
+              required documentation.
+            </p>
+          </section>
+          <div class="alert alert-info border-primary">
+            <strong>Content Retention Clarification:</strong>
+            <ul class="list-group-flush ms-1">
+              <li class="list-group-item border-0 px-0 py-2">
+                - "Unavailable" = Hidden from public view (looks deleted)
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                - Permanent deletion happens at variable time based on view
+                count
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                -
+                <strong
+                  >Suspicious content may remain indefinitely for security
+                  investigations</strong
+                >
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                - Applies to both auto-expiry and manual deletions
+              </li>
+              <li class="list-group-item border-0 px-0 py-2">
+                - No fixed timeframes are used (including 7 days)
+              </li>
+            </ul>
+          </div>
+          <div class="alert alert-info border-primary">
+            <strong>Changes to Terms:</strong> We may update these Terms
+            periodically. Continued use after changes constitutes acceptance of
+            the revised Terms.
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr class="my-5" />
+    <!-- FOOTER -->
+    <%- include('partials/footer') %>
+    <!-- Bootstrap JS (Optional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

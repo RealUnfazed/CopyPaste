@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Share Content</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@1.0.0/qrcode.min.js"></script>
+    <style>
+      /* Styles for the share component itself */
+      .share-container {
+        width: 90%;
+        max-width: 500px; /* Adjust max-width as needed */
+        margin: 20px auto; /* Center the card with margin, respecting header/footer */
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+
+      /* Dark mode adjustments for the share component */
+      [data-bs-theme="dark"] .share-container {
+        background-color: #2d3748; /* Darker background for the card in dark mode */
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+      [data-bs-theme="dark"] .share-container h4,
+      [data-bs-theme="dark"] .share-container p {
+        color: var(--text-muted); /* Use muted text color from your theme */
+      }
+
+      #qrcode {
+        margin: 20px auto;
+        width: 200px; /* QR code size */
+        height: 200px; /* QR code size */
+        border: 1px solid #ccc;
+        padding: 5px;
+        background-color: white;
+      }
+      [data-bs-theme="dark"] #qrcode {
+        background-color: #ffffff; /* Ensure QR code background is white even in dark mode */
+        border-color: #6c757d;
+      }
+
+      .input-group {
+        display: flex; /* Ensure input group items align nicely */
+        align-items: center; /* Vertically center items */
+      }
+      .form-control {
+        margin-bottom: 0; /* Remove bottom margin when in input-group */
+        flex-grow: 1; /* Allow input to take available space */
+      }
+      .copy-button,
+      .share-button {
+        margin-left: 5px; /* Space between elements */
+        border: none; /* Remove default button border */
+        background: none; /* Remove default button background */
+        color: #6c757d; /* Bootstrap secondary color */
+        font-size: 1.2rem; /* Icon size */
+        cursor: pointer;
+        padding: 0.375rem 0.75rem; /* Match Bootstrap button padding */
+      }
+      .share-button {
+        color: #6c757d; /* Bootstrap primary color for share button */
+      }
+      .copy-button:hover {
+        color: #495057; /* Darker color on hover */
+      }
+      .share-button:hover {
+        color: #495057; /* Darker primary color on hover */
+      }
+      [data-bs-theme="dark"] .copy-button,
+      [data-bs-theme="dark"] .share-button {
+        color: var(
+          --text-muted
+        ); /* Use muted text color for icons in dark mode */
+      }
+      [data-bs-theme="dark"] .copy-button:hover {
+        color: #ffffff; /* Brighter color on hover in dark mode */
+      }
+      [data-bs-theme="dark"] .share-button:hover {
+        color: #ffffff; /* Brighter primary color on hover in dark mode */
+      }
+      .mt-4.text-muted.small {
+        margin-top: 1.5rem !important; /* Ensure spacing is correct */
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <%- include('partials/header') %>
+    <div class="share-container my-5">
+      <h4>Share This Page</h4>
+      <p>Scan the QR code or copy the link below.</p>
+
+      <div id="qrcode"></div>
+
+      <div class="input-group">
+        <input
+          type="text"
+          id="shareLink"
+          class="form-control"
+          value="<%= pasteUrl %>"
+          readonly
+        />
+
+        <!-- Font Awesome Copy Icon Button -->
+        <button class="copy-button" onclick="copyLink()" aria-label="Copy Link">
+          <i class="fas fa-copy"></i>
+        </button>
+        <!-- Font Awesome Share Icon Button -->
+        <button
+          class="share-button"
+          onclick="shareLink()"
+          aria-label="Share Link"
+        >
+          <i class="fas fa-share-nodes"></i>
+        </button>
+      </div>
+
+      <p class="mt-4 text-muted small">
+        Made by<% if (anonymous) {%> Anonymous <% } else { creator } %>on
+        <span id="currentDate"></span>
+      </p>
+    </div>
+    <hr class="my-5" />
+    <!-- FOOTER -->
+    <%- include('partials/footer') %>
+    <script>
+      // Set the current page URL and date
+      const currentPageUrl = document.getElementById("shareLink").value;
+      document.getElementById("currentDate").textContent =
+        new Date().toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+
+      // Generate QR Code
+      new QRCode(document.getElementById("qrcode"), {
+        text: currentPageUrl,
+        width: 200,
+        height: 200,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H,
+      });
+
+      // Copy Link Function
+      function copyLink() {
+        const linkInput = document.getElementById("shareLink");
+        linkInput.select();
+        linkInput.setSelectionRange(0, 99999); // For mobile devices
+
+        try {
+          document.execCommand("copy");
+          // Optionally, provide visual feedback for copy success
+          const copyButton = document.querySelector(".copy-button i");
+          copyButton.classList.remove("fa-copy");
+          copyButton.classList.add("fa-check");
+          setTimeout(() => {
+            copyButton.classList.remove("fa-check");
+            copyButton.classList.add("fa-copy");
+          }, 2000); // Reset icon after 2 seconds
+        } catch (err) {
+          alert("Failed to copy link. Please copy it manually.");
+        }
+      }
+    </script>
+
+    <!-- Bootstrap JS (Optional, if you need its components) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

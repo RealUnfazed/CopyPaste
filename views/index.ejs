@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= appName %> | <%= appShortDesc %></title>
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <%- include('partials/header') %>
+
+    <!-- HERO SECTION -->
+    <section class="py-5">
+      <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">
+          Share Text Instantly. Keep It Forever.
+        </h1>
+        <p class="lead mb-5 text-muted">
+          <%= appName %> gives you permanent storage with short, clean links. No
+          sign-up needed for anonymous pastes.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+          <a href="/create-paste" class="btn btn-primary btn-lg cta-btn"
+            >Create Anonymous Paste</a
+          >
+          <a
+            href="/auth/register"
+            class="btn btn-outline-primary btn-lg cta-btn"
+            >Sign Up for Free</a
+          >
+        </div>
+      </div>
+    </section>
+    <hr class="my-5" />
+    <!-- FEATURES SECTION -->
+    <section class="py-2 my-5">
+      <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Why Choose <%= appName %>?</h2>
+
+        <div class="row g-4">
+          <!-- Account Feature -->
+          <div class="col-md-6 col-lg-4">
+            <div class="feature-card p-4 h-100 shadow-lg">
+              <div class="d-flex align-items-center mb-3">
+                <div
+                  class="bg-primary bg-opacity-10 text-primary p-2 rounded-circle me-3"
+                >
+                  <i class="bi bi-shield-check fs-3"></i>
+                </div>
+                <h4 class="fw-bold">Account Benefits</h4>
+              </div>
+              <ul class="list-unstyled">
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-primary me-2"></i> Permanent
+                  paste storage
+                </li>
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-primary me-2"></i> Short,
+                  clean links (e.g. example.com/abc123)
+                </li>
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-primary me-2"></i> Organize
+                  pastes in your dashboard
+                </li>
+                <li>
+                  <i class="bi bi-check-circle text-primary me-2"></i> Advanced
+                  formatting options
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Anonymous Feature -->
+          <div class="col-md-6 col-lg-4">
+            <div class="feature-card p-4 h-100 shadow-lg">
+              <div class="d-flex align-items-center mb-3">
+                <div
+                  class="bg-secondary bg-opacity-10 text-secondary p-2 rounded-circle me-3"
+                >
+                  <i class="bi bi-globe fs-3"></i>
+                </div>
+                <h4 class="fw-bold">Anonymous Pastes</h4>
+              </div>
+              <ul class="list-unstyled">
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-secondary me-2"></i> No
+                  sign-up required
+                </li>
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-secondary me-2"></i> 90-day
+                  storage limit
+                </li>
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-secondary me-2"></i> Longer
+                  links (e.g. example.com/abc123xyz)
+                </li>
+                <li>
+                  <i class="bi bi-check-circle text-secondary me-2"></i> Perfect
+                  for quick sharing
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Security Feature -->
+          <div class="col-md-6 col-lg-4">
+            <div class="feature-card p-4 h-100 shadow-lg">
+              <div class="d-flex align-items-center mb-3">
+                <div
+                  class="bg-success bg-opacity-10 text-success p-2 rounded-circle me-3"
+                >
+                  <i class="bi bi-shield-lock fs-3"></i>
+                </div>
+                <h4 class="fw-bold">Secure & Simple</h4>
+              </div>
+              <ul class="list-unstyled">
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-success me-2"></i> All
+                  pastes encrypted in transit
+                </li>
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-success me-2"></i> No email
+                  required for anonymous
+                </li>
+                <li class="mb-2">
+                  <i class="bi bi-check-circle text-success me-2"></i> Zero data
+                  retention policy
+                </li>
+                <li>
+                  <i class="bi bi-check-circle text-success me-2"></i> 100% free
+                  for basic use
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="py-5 bg-primary text-white">
+      <div class="container text-center">
+        <h2 class="fw-bold mb-4">Ready to Paste Smarter?</h2>
+        <p class="lead mb-5">
+          Join thousands of developers who use <%= appName %> for permanent,
+          organized text sharing.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+          <a href="#" class="btn btn-light btn-lg cta-btn">Sign Up for Free</a>
+          <a href="#" class="btn btn-outline-light btn-lg cta-btn">View Demo</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <%- include('partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
