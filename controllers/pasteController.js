@@ -123,7 +123,6 @@ module.exports = {
           .json({ error: "Something went wrong! Please try again later." });
       }
     } catch (error) {
-      console.log(error);
       res.status(500).json({ error: "Something went wrong." });
     }
   },
@@ -135,95 +134,121 @@ module.exports = {
       res.status(400).json({ status: "failed", message: "paste id missing." });
     }
   },
+
+  getPasteVote: async (req, res) => {
+    const { pasteId } = req.query;
+    const identifier = req.session.user;
+
+    if (!pasteId) {
+      return res
+        .status(400)
+        .json({ status: "failed", message: "pasteId required" });
+    }
+
+    const paste = await Paste.findOne({ url: pasteId });
+    if (!paste) {
+      return res
+        .status(404)
+        .json({ status: "failed", message: "paste not found" });
+    }
+
+    let userVote = null;
+    if (identifier && identifier.uid) {
+      const vote = await Vote.findOne({
+        vote_by: identifier.uid,
+        vote_for: pasteId,
+      });
+      if (vote) {
+        userVote =
+          vote.vote_type === "up" || vote.vote_type === "down"
+            ? vote.vote_type
+            : null;
+      }
+    }
+
+    return res.status(200).json({
+      status: "success",
+      upCount: paste.upvote,
+      downCount: paste.downvote,
+      userVote: userVote,
+    });
+  },
+
   votePaste: async (req, res) => {
     const { vType, vPaste } = req.body;
     const identifier = req.session.user;
-
-    if (vType == "up" || vType == "down") {
-      if (vPaste) {
-        const thePaste = await Paste.findOne({ url: vPaste });
-        if (thePaste) {
-          // Define increment field
-          const incrementField = vType === "up" ? "upvote" : "downvote";
-
-          // Check for existing vote with same type
-          const existingVote = await Vote.findOne({
-            vote_by: identifier.uid,
-            vote_for: vPaste,
-            vote_type: vType,
-          });
-
-          if (existingVote) {
-            // Vote exists → remove it (toggle off) → decrement
-            await Vote.deleteOne({ _id: existingVote._id });
-            await Paste.updateOne(
-              { url: vPaste },
-              { $inc: { [incrementField]: -1 } }
-            );
-            return res.status(200).json({
-              status: "success",
-              message: "vote removed.",
-              action: "removed",
-            });
-          }
-
-          // Check for opposite vote (for swap)
-          const oppositeType = vType === "up" ? "down" : "up";
-          const oppositeVote = await Vote.findOne({
-            vote_by: identifier.uid,
-            vote_for: vPaste,
-            vote_type: oppositeType,
-          });
-
-          if (oppositeVote) {
-            // Remove opposite vote → decrement opposite count
-            await Vote.deleteOne({ _id: oppositeVote._id });
-            const oppositeField = oppositeType === "up" ? "upvote" : "downvote";
-            await Paste.updateOne(
-              { url: vPaste },
-              { $inc: { [oppositeField]: -1 } }
-            );
-          }
-
-          // Create new vote
-          const newVote = new Vote({
-            vote_by: identifier.uid,
-            vote_type: vType,
-            vote_for: vPaste,
-          });
-          await newVote.save();
-
-          // Increment count
-          await Paste.updateOne(
-            { url: vPaste },
-            { $inc: { [incrementField]: 1 } }
-          );
-
-          // Get updated counts
-          const updatedPaste = await Paste.findOne({ url: vPaste });
-
-          return res.status(200).json({
-            status: "success",
-            message: "thanks for your vote.",
-            action: "voted",
-            upCount: updatedPaste.upvote,
-            downCount: updatedPaste.downvote,
-          });
-        } else {
-          return res
-            .status(404)
-            .json({ status: "failed", message: "paste not found." });
-        }
-      } else {
-        return res
-          .status(400)
-          .json({ status: "failed", message: "invalid paste." });
-      }
-    } else {
+    console.log(identifier.uid);
+    if (!(vType === "up" || vType === "down")) {
       return res
         .status(400)
         .json({ status: "failed", message: "invalid vote type." });
     }
+    if (!vPaste) {
+      return res
+        .status(400)
+        .json({ status: "failed", message: "invalid paste." });
+    }
+
+    const thePaste = await Paste.findOne({ url: vPaste });
+    if (!thePaste) {
+      return res
+        .status(404)
+        .json({ status: "failed", message: "paste not found." });
+    }
+
+    let action = null;
+    const incrementField = vType === "up" ? "upvote" : "downvote";
+
+    const existingSame = await Vote.findOne({
+      vote_by: identifier.uid,
+      vote_for: vPaste,
+      vote_type: vType,
+    });
+
+    if (existingSame) {
+      await Vote.deleteOne({ _id: existingSame._id });
+      await Paste.updateOne(
+        { url: vPaste },
+        { $inc: { [incrementField]: -1 } }
+      );
+      action = "removed";
+    } else {
+      const oppositeType = vType === "up" ? "down" : "up";
+      const oppositeField = oppositeType === "up" ? "upvote" : "downvote";
+      const existingOpposite = await Vote.findOne({
+        vote_by: identifier.uid,
+        vote_for: vPaste,
+        vote_type: oppositeType,
+      });
+
+      if (existingOpposite) {
+        await Vote.deleteOne({ _id: existingOpposite._id });
+        await Paste.updateOne(
+          { url: vPaste },
+          { $inc: { [oppositeField]: -1 } }
+        );
+        action = "swapped";
+      } else {
+        action = "voted";
+      }
+
+      const newVote = new Vote({
+        vote_by: identifier.uid,
+        vote_type: vType,
+        vote_for: vPaste,
+      });
+      await newVote.save();
+      await Paste.updateOne({ url: vPaste }, { $inc: { [incrementField]: 1 } });
+    }
+
+    const updatedPaste = await Paste.findOne({ url: vPaste });
+    return res.status(200).json({
+      status: "success",
+      message: action === "removed" ? "vote removed." : "thanks for your vote.",
+      action: action,
+      upCount: updatedPaste.upvote,
+      downCount: updatedPaste.downvote,
+    });
   },
 
   doReport: async (req, res) => {

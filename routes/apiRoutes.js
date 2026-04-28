@@ -11,5 +11,5 @@ router.post(
   authMiddleware.isAuthenticated(true),
   pasteController.doReport
 );
-router.post("/getMyVotes", pasteController.getMyVotes);
+router.get("/getPasteVote", pasteController.getPasteVote);
 module.exports = router;

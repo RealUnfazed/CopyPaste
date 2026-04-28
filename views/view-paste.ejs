@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%= paste.id %> - CopyPaste</title>
+    <title><%= paste.id %> - Pastebin</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -311,8 +311,93 @@
         }
       }
 
+      // Update UI from a data object (upCount, downCount, userVote)
+      function normalizeUserVote(userVote) {
+        if (!userVote) return null;
+        if (typeof userVote === 'string') return userVote === 'up' || userVote === 'down' ? userVote : null;
+        if (typeof userVote === 'object' && userVote.enum && userVote.enum.length) {
+          const val = userVote.enum[0];
+          return (val === 'up' || val === 'down') ? val : null;
+        }
+        return null;
+      }
+
+      function updateVoteUI(voteControls, upCount, downCount, userVote) {
+        // Normalize userVote
+        userVote = normalizeUserVote(userVote);
+        
+        const upSpan = voteControls.querySelector('.vote-count[data-type="up"]');
+        const downSpan = voteControls.querySelector('.vote-count[data-type="down"]');
+        if (upSpan) upSpan.textContent = upCount;
+        if (downSpan) downSpan.textContent = downCount;
+
+        const upBtn = voteControls.querySelector('[data-vote="up"]');
+        const downBtn = voteControls.querySelector('[data-vote="down"]');
+
+        // Reset styles
+        upBtn.classList.remove('btn-success', 'active');
+        upBtn.classList.add('btn-outline-success');
+        downBtn.classList.remove('btn-danger', 'active');
+        downBtn.classList.add('btn-outline-danger');
+
+        // Highlight current vote
+        if (userVote === 'up') {
+          upBtn.classList.remove('btn-outline-success');
+          upBtn.classList.add('btn-success', 'active');
+        } else if (userVote === 'down') {
+          downBtn.classList.remove('btn-outline-danger');
+          downBtn.classList.add('btn-danger', 'active');
+        }
+
+        // Store current vote for later use
+        voteControls.dataset.currentVote = userVote || '';
+      }
+
+      // Load initial vote data for all paste containers
+      async function loadInitialVotes() {
+        const voteContainers = document.querySelectorAll('.vote-controls');
+        console.log('Found vote containers:', voteContainers.length);
+        
+        if (voteContainers.length === 0) {
+          console.warn('No .vote-controls elements found – check if paste.loggedIn is true and HTML is rendered');
+          return;
+        }
+
+        for (const container of voteContainers) {
+          const pasteUrl = container.dataset.pasteUrl;
+          if (!pasteUrl) {
+            console.error('Missing data-paste-url on container:', container);
+            continue;
+          }
+          
+          try {
+            console.log(`Fetching vote data for paste: ${pasteUrl}`);
+            const res = await fetch(`/api/getPasteVote?pasteId=${encodeURIComponent(pasteUrl)}`);
+            if (!res.ok) {
+              console.error(`HTTP ${res.status} for ${pasteUrl}`);
+              continue;
+            }
+            const data = await res.json();
+            console.log('Received data:', data);
+            
+            if (data.status === 'success') {
+              updateVoteUI(container, data.upCount, data.downCount, data.userVote);
+            } else {
+              console.error('API error:', data.message);
+            }
+          } catch (err) {
+            console.error(`Network error for ${pasteUrl}:`, err);
+          }
+        }
+      }
+
+
+      // Attach vote buttons with anti‑spam
       document.querySelectorAll('.vote-btn').forEach(button => {
         button.addEventListener('click', async function() {
+          if (this.disabled) return;
+          this.disabled = true;
+
           const voteType = this.dataset.vote;
           const voteControls = this.closest('.vote-controls');
           const pasteUrl = voteControls.dataset.pasteUrl;
@@ -320,51 +405,35 @@
           try {
             const response = await fetch('/api/votePaste', {
               method: 'POST',
-              headers: {
-                'Content-Type': 'application/json'
-              },
+              headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 vType: voteType,
-                vPaste: pasteUrl
-              })
+                vPaste: pasteUrl,
+              }),
             });
-
             const data = await response.json();
-
             if (data.status === 'success') {
-              // Update UI based on action
-              updateVoteUI(this, voteType, data.action);
+              // After voting, determine the new userVote based on action
+              let newUserVote = null;
+              if (data.action === 'voted' || data.action === 'swapped') {
+                newUserVote = voteType;
+              } else if (data.action === 'removed') {
+                newUserVote = null;
+              }
+              updateVoteUI(voteControls, data.upCount, data.downCount, newUserVote);
             } else {
               console.error('Vote failed:', data.message);
             }
           } catch (error) {
             console.error('Error:', error);
+          } finally {
+            this.disabled = false;
           }
         });
       });
 
-      function updateVoteUI(button, voteType, action) {
-        const voteControls = button.closest('.vote-controls');
-        const upBtn = voteControls.querySelector('[data-vote="up"]');
-        const downBtn = voteControls.querySelector('[data-vote="down"]');
-        
-        // Reset all buttons
-        upBtn.classList.remove('btn-success', 'active');
-        upBtn.classList.add('btn-outline-success');
-        downBtn.classList.remove('btn-danger', 'active');
-        downBtn.classList.add('btn-outline-danger');
-
-        if (action === 'voted') {
-          // Highlight the voted button
-          if (voteType === 'up') {
-            upBtn.classList.remove('btn-outline-success');
-            upBtn.classList.add('btn-success', 'active');
-          } else {
-            downBtn.classList.remove('btn-outline-danger');
-            downBtn.classList.add('btn-danger', 'active');
-          }
-        }
-      }
+      // Run on page load
+      document.addEventListener('DOMContentLoaded', loadInitialVotes);
     </script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
   </body>

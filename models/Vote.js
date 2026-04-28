@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const voteSchema = new mongoose.Schema({
-  vote_type: { enum: ["up", "down"] },
+  vote_type: { type: String, enum: ["up", "down"] },
   vote_by: { type: String, required: true },
   vote_at: { type: Date, default: Date.now() },
   vote_for: { type: String, required: true },
