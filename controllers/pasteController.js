@@ -48,7 +48,7 @@ module.exports = {
         showPasswordForm: hasPassword,
         views: requestedPaste.views + 1,
         loggedIn: loggedIn,
-        creatorNotes: "Salammmm",
+        creatorNotes: requestedPaste.note,
       },
     });
   },
